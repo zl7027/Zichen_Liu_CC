@@ -198,12 +198,10 @@ function draw() {
 }
 
 
-// create stars for the current layer
 
 function createStars() {
   stars = [];
 
-  // no fourth layer
   if (currentLayer >= totalLayers) {
     return;
   }
@@ -219,12 +217,10 @@ function createStars() {
     let x = u * width;
     let y = v * height;
 
-    // avoid camera screen
     if (insideMonitor(x, y, monitorPadding)) {
       continue;
     }
 
-    // avoid stars from completed loops
     if (nearOldStar(x, y)) {
       continue;
     }
@@ -248,8 +244,6 @@ function createStars() {
 }
 
 
-// avoid overlapping old stars
-
 function nearOldStar(x, y) {
   for (let loop of loops) {
     for (let s of loop.stars) {
@@ -262,8 +256,6 @@ function nearOldStar(x, y) {
   return false;
 }
 
-
-// background stars
 
 function drawBackgroundStars() {
   noStroke();
@@ -285,7 +277,6 @@ function drawBackgroundStars() {
 }
 
 
-// draw one hand-drawn star
 
 function drawOneStar(s, completed) {
   let c = layerColors[s.layer];
@@ -328,8 +319,6 @@ function drawOneStar(s, completed) {
 }
 
 
-// draw current stars
-
 function drawStars() {
   for (let s of stars) {
     drawOneStar(s, false);
@@ -341,7 +330,6 @@ function drawStars() {
     let mouseHovered =
       dist(mouseX, mouseY, s.x, s.y) < 20;
 
-    // mark the starting star
     if (s === selectedStars[0]) {
       noFill();
       stroke(c[0], c[1], c[2]);
@@ -377,8 +365,6 @@ function drawStars() {
 }
 
 
-// rough hand-drawn line
-
 function roughLine(x1, y1, x2, y2) {
   noFill();
 
@@ -398,8 +384,6 @@ function roughLine(x1, y1, x2, y2) {
   endShape();
 }
 
-
-// draw the current unfinished constellation
 
 function drawConnections() {
   if (currentLayer >= totalLayers) {
@@ -444,8 +428,6 @@ function drawActiveConnection() {
 }
 
 
-// draw all saved constellations
-
 function drawCompletedLoops() {
   for (let loop of loops) {
     let c = layerColors[loop.layer];
@@ -453,7 +435,6 @@ function drawCompletedLoops() {
     stroke(c[0], c[1], c[2]);
     strokeWeight(1);
 
-    // draw the closed shape
     for (let i = 0; i < loop.stars.length; i++) {
       let a = loop.stars[i];
 
@@ -463,7 +444,6 @@ function drawCompletedLoops() {
       roughLine(a.x, a.y, b.x, b.y);
     }
 
-    // keep connected stars visible
     for (let s of loop.stars) {
       drawOneStar(s, true);
     }
@@ -471,7 +451,6 @@ function drawCompletedLoops() {
 }
 
 
-// camera
 
 function startCamera() {
   if (cameraEnabled || video) {
@@ -506,8 +485,6 @@ function gotHands(results) {
   hands = results;
 }
 
-
-// hand tracking
 
 function updateHandTracking() {
   if (!cameraEnabled || hands.length === 0) {
@@ -584,12 +561,10 @@ function updateHandTracking() {
     isPinching = false;
   }
 
-  // all three layers are complete
   if (currentLayer >= totalLayers) {
     return;
   }
 
-  // release fingers before starting the next layer
   if (waitForRelease) {
     if (pinchRatio > pinchOpen) {
       waitForRelease = false;
@@ -610,8 +585,6 @@ function updateHandTracking() {
   }
 }
 
-
-// pinch and drag
 
 function startDrawing() {
   if (!targetStar) {
@@ -645,7 +618,7 @@ function continueDrawing() {
     return;
   }
 
-  // return to the first star
+
   if (
     selectedStars.length >= 3 &&
     targetStar === selectedStars[0]
@@ -667,7 +640,6 @@ function findClosestStar(x, y, radius) {
   let closest = null;
   let minDistance = radius;
 
-  // only search stars from the current layer
   for (let s of stars) {
     let d = dist(x, y, s.x, s.y);
 
@@ -693,7 +665,7 @@ function selectStar(s) {
 }
 
 
-// complete a loop and create the next layer
+
 
 function closeLoop() {
   if (selectedStars.length < 3) {
@@ -704,7 +676,6 @@ function closeLoop() {
     return;
   }
 
-  // save the completed constellation
   loops.push({
     stars: selectedStars.slice(),
     layer: currentLayer,
@@ -712,16 +683,14 @@ function closeLoop() {
     lastNoteTime: millis()
   });
 
-  // play its first note
+
   playNote(
     selectedStars[0].note,
     currentLayer
   );
 
-  // remove unconnected stars
   stars = [];
 
-  // reset drawing
   selectedStars = [];
   targetStar = null;
   lastStar = null;
@@ -729,17 +698,14 @@ function closeLoop() {
 
   waitForRelease = true;
 
-  // move to the next instrument
   currentLayer++;
 
-  // only generate three layers
   if (currentLayer < totalLayers) {
     createStars();
   }
 }
 
 
-// play different instruments
 
 function playNote(note, layer) {
   if (Tone.context.state !== "running") {
@@ -772,7 +738,6 @@ function playNote(note, layer) {
 }
 
 
-// play all completed loops at the same time
 
 function updateLoops() {
   for (let loop of loops) {
@@ -794,7 +759,6 @@ function updateLoops() {
 }
 
 
-// moving lights for each loop
 
 function drawLoopLights() {
   for (let loop of loops) {
@@ -830,7 +794,6 @@ function drawLoopLights() {
 }
 
 
-// hand cursor
 
 function drawHandCursor() {
   noFill();
@@ -858,7 +821,6 @@ function drawHandCursor() {
 }
 
 
-// camera screen position
 
 function getMonitorBounds() {
   let w = min(monitorWidth, width * 0.28);
@@ -896,7 +858,6 @@ function insideMonitor(x, y, padding) {
 }
 
 
-// small camera screen
 
 function drawHandMonitor() {
   let m = getMonitorBounds();
@@ -1021,7 +982,6 @@ function drawHandMonitor() {
 }
 
 
-// draw a small star inside the camera screen
 
 function drawSmallStar(s, m) {
   let c = layerColors[s.layer];
@@ -1045,7 +1005,6 @@ function drawSmallStar(s, m) {
 }
 
 
-// all constellations inside camera screen
 
 function drawMonitorStars(m) {
   // completed loops
@@ -1074,7 +1033,6 @@ function drawMonitorStars(m) {
     }
   }
 
-  // current unfinished constellation
   if (currentLayer < totalLayers) {
     let c = layerColors[currentLayer];
 
@@ -1093,7 +1051,6 @@ function drawMonitorStars(m) {
       );
     }
 
-    // active line
     if (isDrawing && lastStar) {
       stroke(c[0], c[1], c[2]);
       strokeWeight(1.5);
@@ -1130,7 +1087,6 @@ function drawMonitorStars(m) {
 }
 
 
-// hand skeleton
 
 function drawHandSkeleton(m) {
   let points = hands[0].keypoints;
@@ -1181,8 +1137,6 @@ function drawHandSkeleton(m) {
 }
 
 
-// mouse interaction
-
 async function mousePressed(event) {
   if (currentLayer >= totalLayers) {
     return;
@@ -1218,8 +1172,6 @@ async function mousePressed(event) {
   }
 }
 
-
-// title and instructions
 
 function drawTitle() {
   noStroke();
@@ -1279,7 +1231,6 @@ function drawTitle() {
     );
   }
 
-  // layer progress
   let x = 26;
   let y = height - 90;
 
@@ -1326,7 +1277,6 @@ function positionButtons() {
 }
 
 
-// clear everything
 
 function clearSky() {
   melodySynth.releaseAll();
